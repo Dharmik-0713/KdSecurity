@@ -28,7 +28,8 @@
         <div class="text-2xl font-bold tracking-tighter text-cyber-blue">Kd<span class="text-white">Security</span></div>
         <div class="space-x-8 text-sm uppercase tracking-widest flex items-center">
             <a href="/services" class="hover:text-cyber-blue transition">Services</a>
-            <a href="/login" class="text-gray-300 hover:text-white transition">Login</a>
+            <a href="/portfolio" class="hover:text-cyber-blue transition">Portfolio</a>
+                        <a href="/login" class="text-gray-300 hover:text-white transition">Login</a>
             <a href="/contact" class="bg-cyber-blue text-black px-6 py-2 rounded-full font-bold hover:bg-white transition">Get Audit</a>
         </div>
     </nav>

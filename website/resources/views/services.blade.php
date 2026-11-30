@@ -10,13 +10,14 @@
     </script>
 </head>
 <body class="bg-cyber-dark text-white font-sans antialiased">
-
     <!-- Navigation -->
     <nav class="flex items-center justify-between p-6 bg-black/50 backdrop-blur-md border-b border-cyber-blue/20">
         <div class="text-2xl font-bold tracking-tighter text-cyber-blue"><a href="/">Kd<span class="text-white">Security</span></a></div>
         <div class="space-x-8 text-sm uppercase tracking-widest flex items-center">
             <a href="/" class="hover:text-cyber-blue transition">Home</a>
-            <a href="/contact" class="bg-cyber-blue text-black px-6 py-2 rounded-full font-bold hover:bg-white transition">Get Audit</a>
+            <a href="/services" class="text-cyber-blue font-bold border-b-2 border-cyber-blue pb-1">Services</a>
+            <a href="/portfolio" class="hover:text-cyber-blue transition">Portfolio</a>
+                        <a href="/contact" class="bg-cyber-blue text-black px-6 py-2 rounded-full font-bold hover:bg-white transition">Get Audit</a>
         </div>
     </nav>
 

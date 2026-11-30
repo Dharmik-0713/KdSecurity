@@ -61,11 +61,13 @@ class AdminController extends Controller
         $existingClient = \App\Models\Client::where('name', $contact->full_name)->first();
 
         if ($contact->status === 'reviewed') {
+            $packagePrices = ['basic' => 15000, 'pro' => 35000, 'enterprise' => 75000];
+            $package = $contact->package ?? 'basic';
             $clientData = [
                 'domain' => $contact->website_url ?? 'N/A',
                 'status' => 'active',
-                'package' => 'Standard Audit',
-                'total_contract_value' => 0,
+                'package' => ucfirst($package),
+                'total_contract_value' => $packagePrices[$package] ?? 0,
                 'payment_received' => 0,
                 'overall_progress' => 0,
             ];

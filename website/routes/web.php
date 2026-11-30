@@ -20,6 +20,16 @@ Route::get('/services', function () {
     return view('services');
 });
 
+Route::get('/portfolio', function () {
+    $projects = \App\Models\Client::latest()->get();
+    $total = $projects->count();
+    $completed = $projects->where('status', 'completed')->count();
+    $inProgress = $projects->where('status', 'active')->count();
+    $pending = $projects->where('status', '!=', 'completed')->where('status', '!=', 'active')->count();
+    return view('portfolio', compact('projects', 'total', 'completed', 'inProgress', 'pending'));
+})->name('portfolio');
+
+
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::get('/logout', [LoginController::class, 'logout']);

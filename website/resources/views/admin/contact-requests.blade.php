@@ -69,6 +69,8 @@
                             <th class="pb-4">Full Name</th>
                             <th class="pb-4">Email</th>
                             <th class="pb-4">Phone</th>
+                            <th class="pb-4">Plan</th>
+                            <th class="pb-4">Advance</th>
                             <th class="pb-4">Website URL</th>
                             <th class="pb-4">Message</th>
                             <th class="pb-4">Status</th>
@@ -82,6 +84,8 @@
                                 <td class="py-4 font-semibold">{{ $request->full_name }}</td>
                                 <td class="py-4 text-cyber-blue">{{ $request->email }}</td>
                                 <td class="py-4 text-gray-400">{{ $request->phone ?? '—' }}</td>
+                                <td class="py-4 text-cyber-blue font-semibold">{{ $request->package ? ucfirst($request->package) : '—' }}</td>
+                                <td class="py-4 text-white font-semibold">{{ $request->advance_percentage }}%</td>
                                 <td class="py-4 text-gray-400">{{ $request->website_url ?? '—' }}</td>
                                 <td class="py-4 text-gray-400 max-w-sm truncate" title="{{ $request->message ?? '—' }}">{{ $request->message ?? '—' }}</td>
                                 <td class="py-4">
