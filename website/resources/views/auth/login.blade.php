@@ -33,7 +33,7 @@
         </form>
 
         <div class="mt-8 text-center">
-            <a href="/admin-login" class="text-cyber-blue hover:text-white text-sm">← Admin Login</a>
+            <a href="/admin/login" class="text-cyber-blue hover:text-white text-sm">← Admin Login</a>
         </div>
     </div>
 </body>

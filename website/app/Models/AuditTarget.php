@@ -16,4 +16,9 @@ class AuditTarget extends Model
     {
         return $this->belongsTo(Client::class);
     }
+
+    public function reports()
+    {
+        return $this->hasMany(AuditReport::class);
+    }
 }

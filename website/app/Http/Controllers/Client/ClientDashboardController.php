@@ -15,7 +15,7 @@ class ClientDashboardController extends Controller
             return redirect('/login');
         }
 
-        $client = Client::with('auditTargets')->findOrFail($clientId);
+        $client = Client::with(['auditTargets', 'auditReports'])->findOrFail($clientId);
 
         return view('client.dashboard', compact('client'));
     }

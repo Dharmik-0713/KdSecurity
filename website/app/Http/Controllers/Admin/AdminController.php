@@ -88,6 +88,104 @@ class AdminController extends Controller
             ->with('generated_email', $client->email);
     }
 
+    public function addTarget(Request $request, $id)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'label' => 'nullable|string|max:255',
+        ]);
+
+        \App\Models\AuditTarget::create([
+            'client_id' => $id,
+            'name' => $request->name,
+            'label' => $request->label ?? 'General Asset',
+            'status' => 'queued',
+            'progress' => 0,
+            'critical' => 0,
+            'high' => 0,
+            'medium' => 0,
+            'low' => 0,
+        ]);
+
+        return redirect()
+            ->route('admin.client-detail', $id)
+            ->with('success', 'Target domain added successfully!');
+    }
+
+    /**
+     * Update progress / vulnerabilities of a target asset
+     */
+    public function updateTarget(Request $request, $id, $targetId)
+    {
+        $request->validate([
+            'progress' => 'required|integer|min:0|max:100',
+            'status' => 'required|in:queued,in_progress,completed',
+            'critical' => 'nullable|integer|min:0',
+            'high' => 'nullable|integer|min:0',
+            'medium' => 'nullable|integer|min:0',
+            'low' => 'nullable|integer|min:0',
+            'notes' => 'nullable|string',
+        ]);
+
+        $target = \App\Models\AuditTarget::where('client_id', $id)->findOrFail($targetId);
+
+        $data = [
+            'progress' => $request->progress,
+            'critical' => $request->critical ?? 0,
+            'high' => $request->high ?? 0,
+            'medium' => $request->medium ?? 0,
+            'low' => $request->low ?? 0,
+            'notes' => $request->notes,
+        ];
+
+        // Auto-align status with progress
+        $status = $request->status;
+        if ((int) $request->progress >= 100) {
+            $status = 'completed';
+        } elseif ($status === 'queued' && (int) $request->progress > 0) {
+            $status = 'in_progress';
+        }
+        $data['status'] = $status;
+
+        $target->update($data);
+
+        // Recompute overall account progress as average of all targets
+        $client = Client::with('auditTargets')->findOrFail($id);
+        $client->overall_progress = $client->auditTargets->count()
+            ? (int) round($client->auditTargets->avg('progress'))
+            : 0;
+        $client->save();
+
+        return redirect()
+            ->route('admin.client-detail', $id)
+            ->with('success', 'Target updated successfully!');
+    }
+
+    /**
+     * Close the client account once all work is finished
+     */
+    public function completeClient($id)
+    {
+        $client = Client::with('auditTargets')->findOrFail($id);
+
+        foreach ($client->auditTargets as $target) {
+            $target->progress = 100;
+            $target->status = 'completed';
+            $target->save();
+        }
+
+        $client->overall_progress = 100;
+        $client->status = 'completed';
+        $client->save();
+
+        // Mark all generated reports as sent (delivered to client)
+        \App\Models\AuditReport::where('client_id', $id)->update(['status' => 'sent']);
+
+        return redirect()
+            ->route('admin.client-detail', $id)
+            ->with('success', 'Client account closed and marked as completed!');
+    }
+
     public function contactRequests()
     {
         $requests = \App\Models\ContactRequest::latest()->get();

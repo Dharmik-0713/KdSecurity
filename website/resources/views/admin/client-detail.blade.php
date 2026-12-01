@@ -138,12 +138,49 @@
             </div>
         </div>
 
+        <!-- Target Domain Modal -->
+        <div id="targetModal" class="fixed inset-0 z-[60] flex items-center justify-center hidden">
+            <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" onclick="closeTargetModal()"></div>
+
+            <div class="bg-cyber-sidebar border border-cyber-blue/30 rounded-xl p-8 w-full max-w-md relative z-[61]">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-white">Add Target Domain</h2>
+                    <button onclick="closeTargetModal()" class="text-gray-400 hover:text-white">✕</button>
+                </div>
+
+                <form action="{{ route('admin.client-detail.add-target', $client->id) }}" method="POST" class="space-y-4">
+                    @csrf
+
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1 uppercase tracking-wider">Target Domain / URL / IP</label>
+                        <input type="text" name="name" required placeholder="e.g., api.clientdomain.com" class="w-full bg-black border border-gray-700 rounded-lg px-3 py-2 text-sm focus:border-cyber-blue outline-none placeholder-gray-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1 uppercase tracking-wider">Asset Label / Type</label>
+                        <input type="text" name="label" placeholder="e.g., REST API, Web App, Mobile Backend" class="w-full bg-black border border-gray-700 rounded-lg px-3 py-2 text-sm focus:border-cyber-blue outline-none placeholder-gray-600">
+                    </div>
+
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="closeTargetModal()" class="px-4 py-2 text-gray-400 hover:text-white rounded bg-gray-800 text-sm font-medium">Cancel</button>
+                        <button type="submit" class="px-6 py-2 bg-cyber-blue text-black font-bold text-sm rounded hover:bg-white transition">Add Target</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <script>
             function openCredentialsModal() {
                 document.getElementById('credentialsModal').classList.remove('hidden');
             }
             function closeCredentialsModal() {
                 document.getElementById('credentialsModal').classList.add('hidden');
+            }
+            function openTargetModal() {
+                document.getElementById('targetModal').classList.remove('hidden');
+            }
+            function closeTargetModal() {
+                document.getElementById('targetModal').classList.add('hidden');
             }
             function copyToClipboard(email, password) {
                 navigator.clipboard.writeText(`Email: ${email}\nPassword: ${password}`).then(() => {
@@ -160,7 +197,7 @@
                     <p class="text-gray-400 text-xs mt-1">Generate intermediate or full vulnerability reports per target asset</p>
                     <p class="text-[11px] text-yellow-500/80 mt-2">⚠ Overall Account Progress reaches 100% only when every target asset is completed. Individual targets can be marked "Completed" without the account being closed.</p>
                 </div>
-                <button class="bg-cyber-blue text-black px-4 py-2 rounded-lg text-xs font-bold hover:bg-white transition">+ Add Target Domain</button>
+                <button onclick="openTargetModal()" class="bg-cyber-blue text-black px-4 py-2 rounded-lg text-xs font-bold hover:bg-white transition">+ Add Target Domain</button>
             </div>
 
             <div class="space-y-4">
@@ -199,9 +236,9 @@
                                 {{ $targetStatusText }}
                             </span>
                             @if($target->status === 'completed')
-                                <a href="/report-preview" class="bg-cyber-blue/10 border border-cyber-blue/40 text-cyber-blue px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-cyber-blue hover:text-black transition">Download Full Report</a>
+                                <a href="{{ route('admin.reports.create', ['clientId' => $client->id, 'targetId' => $target->id]) }}" class="bg-cyber-blue/10 border border-cyber-blue/40 text-cyber-blue px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-cyber-blue hover:text-black transition">Download Full Report</a>
                             @else
-                                <a href="/report-preview" class="bg-cyber-blue/10 border border-cyber-blue/40 text-cyber-blue px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-cyber-blue hover:text-black transition">Generate Interim Report</a>
+                                <a href="{{ route('admin.reports.create', ['clientId' => $client->id, 'targetId' => $target->id]) }}" class="bg-cyber-blue/10 border border-cyber-blue/40 text-cyber-blue px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-cyber-blue hover:text-black transition">Generate Interim Report</a>
                             @endif
                         </div>
                     </div>
@@ -210,6 +247,56 @@
                 @endforelse
             </div>
         </div>
+
+        <!-- Close Account (End of Work) -->
+        <div class="bg-cyber-sidebar rounded-xl border {{ $client->status === 'completed' ? 'border-green-700/50' : 'border-gray-800' }} p-6 mb-10">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-bold">Close Account</h2>
+                    <p class="text-gray-400 text-xs mt-1">
+                        @if($client->status === 'completed')
+                            This client's work is finished. All targets are completed and every report has been delivered to the client portal.
+                        @else
+                            Use this once all auditing work is finished. It marks every target as completed, sets progress to 100%, sets the account status to <span class="text-green-400">completed</span>, and releases all generated reports to the client portal.
+                        @endif
+                    </p>
+                </div>
+                @if($client->status === 'completed')
+                    <span class="px-4 py-2 rounded-lg text-sm font-bold bg-green-900/40 text-green-400 border border-green-700/50 whitespace-nowrap">✓ Account Closed</span>
+                @else
+                    <form action="{{ route('admin.client-detail.complete', $client->id) }}" method="POST"
+                          onsubmit="return confirm('Close this account and mark all work as complete? All generated reports will be released to the client.');">
+                        @csrf
+                        <button type="submit" class="bg-green-600 text-white px-5 py-2 rounded-lg text-sm font-bold hover:bg-green-500 transition whitespace-nowrap">Mark All Work Complete &amp; Close Account</button>
+                    </form>
+                @endif
+            </div>
+        </div>
+
+        <!-- All Reports for this Client -->
+        @php $clientReports = \App\Models\AuditReport::where('client_id', $client->id)->latest()->get(); @endphp
+        @if($clientReports->isNotEmpty())
+            <div class="bg-cyber-sidebar rounded-xl border border-gray-800 p-6 mb-10">
+                <h2 class="text-xl font-bold mb-6">Generated Reports ({{ $clientReports->count() }})</h2>
+                <div class="space-y-3">
+                    @foreach($clientReports as $r)
+                        <div class="p-4 bg-black/40 border border-gray-800 rounded-xl flex items-center justify-between">
+                            <div>
+                                <p class="font-bold text-cyber-blue">{{ $r->report_title }}</p>
+                                <p class="text-xs text-gray-400 mt-1">{{ $r->auditTarget->name ?? 'N/A' }} — Generated {{ $r->generated_at?->toFormattedDateString() ?? 'N/A' }}</p>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium
+                                    {{ $r->status === 'sent' ? 'bg-cyber-blue/10 text-cyber-blue border border-cyber-blue/40' : 'bg-green-900/40 text-green-400 border border-green-700/50' }}">
+                                    {{ ucfirst($r->status) }}
+                                </span>
+                                <a href="{{ route('admin.reports.show', $r->id) }}" class="bg-gray-800 text-gray-300 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-gray-700 transition">View</a>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
     </main>
 
 </body>
