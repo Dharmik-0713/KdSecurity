@@ -16,7 +16,8 @@
         <div>
             <div class="text-2xl font-bold mb-10 text-white">Kd<span class="text-cyber-blue">Security</span> <span class="text-xs bg-cyber-blue text-black px-2 py-0.5 rounded uppercase font-bold">Portal</span></div>
             <nav class="space-y-4">
-                <a href="/client/dashboard" class="block p-3 bg-cyber-blue/10 text-cyber-blue rounded-lg border-l-2 border-cyber-blue">Overview & Targets</a>
+                <a href="/client/dashboard" class="block p-3 rounded-lg transition {{ request()->routeIs('client.dashboard') ? 'bg-cyber-blue/10 text-cyber-blue border-l-2 border-cyber-blue' : 'text-gray-400 hover:text-cyber-blue' }}">Overview & Targets</a>
+                <a href="/client/profile" class="block p-3 rounded-lg transition {{ request()->routeIs('client.profile.*') ? 'bg-cyber-blue/10 text-cyber-blue border-l-2 border-cyber-blue' : 'text-gray-400 hover:text-cyber-blue' }}">Profile Settings</a>
             </nav>
         </div>
         <div>

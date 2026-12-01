@@ -31,6 +31,11 @@ class Client extends Model
         return $this->hasMany(AuditReport::class);
     }
 
+    public function financeRecords()
+    {
+        return $this->hasMany(FinanceRecord::class);
+    }
+
     public function getRemainingBalanceAttribute(): float
     {
         return $this->total_contract_value - $this->payment_received;

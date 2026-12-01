@@ -5,7 +5,10 @@ use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Client\ClientDashboardController;
+use App\Http\Controllers\Client\ClientProfileController;
 use App\Http\Controllers\Admin\AuditReportController;
+
+use App\Http\Controllers\Admin\FinanceController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -39,7 +42,11 @@ Route::get('/logout', [LoginController::class, 'logout']);
 Route::get('/admin/login', [LoginController::class, 'showAdminLoginForm'])->name('admin.login');
 Route::post('/admin/login', [LoginController::class, 'adminLogin'])->name('admin.login.post');
 
-Route::get('/client/dashboard', [ClientDashboardController::class, 'index']);
+Route::get('/client/dashboard', [ClientDashboardController::class, 'index'])->name('client.dashboard');
+
+Route::get('/client/profile', [ClientProfileController::class, 'edit'])->name('client.profile.edit');
+Route::put('/client/profile', [ClientProfileController::class, 'update'])->name('client.profile.update');
+Route::put('/client/profile/password', [ClientProfileController::class, 'changePassword'])->name('client.profile.password');
 
 Route::get('/admin', [AdminController::class, 'index'])->middleware('auth');
 
@@ -60,4 +67,14 @@ Route::get('/report-preview', function () {
 Route::get('/admin/clients/{clientId}/targets/{targetId}/reports/create', [AuditReportController::class, 'create'])->name('admin.reports.create')->middleware('auth');
 Route::post('/admin/clients/{clientId}/targets/{targetId}/reports', [AuditReportController::class, 'store'])->name('admin.reports.store')->middleware('auth');
 Route::get('/admin/reports/{id}', [AuditReportController::class, 'show'])->name('admin.reports.show')->middleware('auth');
+Route::post('/admin/reports/{id}/evidence', [AuditReportController::class, 'uploadEvidence'])->name('admin.reports.upload-evidence')->middleware('auth');
+Route::get('/client/reports/{id}', [AuditReportController::class, 'clientShow'])->name('client.reports.show');
+
+Route::get('/admin/client-detail/{id}/finance', [FinanceController::class, 'index'])->name('admin.finance.index')->middleware('auth');
+Route::get('/admin/client-detail/{id}/finance/create', [FinanceController::class, 'create'])->name('admin.finance.create')->middleware('auth');
+Route::post('/admin/client-detail/{id}/finance', [FinanceController::class, 'store'])->name('admin.finance.store')->middleware('auth');
+Route::get('/admin/client-detail/{id}/finance/{recordId}/edit', [FinanceController::class, 'edit'])->name('admin.finance.edit')->middleware('auth');
+Route::put('/admin/client-detail/{id}/finance/{recordId}', [FinanceController::class, 'update'])->name('admin.finance.update')->middleware('auth');
+Route::delete('/admin/client-detail/{id}/finance/{recordId}', [FinanceController::class, 'destroy'])->name('admin.finance.destroy')->middleware('auth');
+
 Route::get('/client/reports/{id}', [AuditReportController::class, 'clientShow'])->name('client.reports.show');

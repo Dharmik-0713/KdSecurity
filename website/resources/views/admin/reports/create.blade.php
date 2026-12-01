@@ -11,7 +11,7 @@
         <h1 class="text-2xl font-bold text-cyber-blue mb-6">Generate Audit Report</h1>
         <p class="text-gray-400 mb-6">Client: <span class="text-white">{{ $client->name }}</span> | Target: <span class="text-white">{{ $target->name }}</span></p>
 
-        <form action="{{ route('admin.reports.store', [$client->id, $target->id]) }}" method="POST" class="space-y-4">
+        <form action="{{ route('admin.reports.store', [$client->id, $target->id]) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             <div>
                 <label class="block text-xs text-gray-400 uppercase">Report Title</label>
@@ -33,6 +33,12 @@
             <div>
                 <label class="block text-xs text-gray-400 uppercase">Findings (Detailed)</label>
                 <textarea name="findings" rows="6" class="w-full bg-black border border-gray-700 rounded-lg px-3 py-2 text-sm focus:border-cyber-blue outline-none"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-xs text-gray-400 uppercase">Evidence Files (Optional)</label>
+                <input type="file" name="evidence[]" multiple accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt,.zip" class="w-full bg-black border border-gray-700 rounded-lg px-3 py-2 text-sm focus:border-cyber-blue outline-none">
+                <p class="text-[10px] text-gray-500 mt-1">Upload screenshots, PDFs, or other audit evidence (max 10MB each)</p>
             </div>
 
             <div class="flex justify-end mt-6">

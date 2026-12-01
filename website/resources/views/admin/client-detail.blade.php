@@ -297,6 +297,33 @@
                 </div>
             </div>
         @endif
+
+        <!-- Finance Summary -->
+        @php $financeRecords = $client->financeRecords()->latest()->get(); @endphp
+        @if($financeRecords->isNotEmpty())
+            <div class="bg-cyber-sidebar rounded-xl border border-gray-800 p-6 mb-10">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">Finance Records ({{ $financeRecords->count() }})</h2>
+                    <a href="{{ route('admin.finance.index', $client->id) }}" class="text-cyber-blue text-xs hover:underline">View All →</a>
+                </div>
+                <div class="space-y-3">
+                    @foreach($financeRecords as $record)
+                        <div class="p-4 bg-black/40 border border-gray-800 rounded-xl flex items-center justify-between">
+                            <div>
+                                <p class="font-bold text-cyber-blue">{{ $record->invoice_number }}</p>
+                                <p class="text-xs text-gray-400 mt-1">${{ number_format($record->amount, 2) }} • {{ ucfirst($record->status) }} • Due {{ $record->due_date }}</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-medium
+                                @if($record->status === 'paid') bg-green-900/40 text-green-400 border border-green-700/50
+                                @elseif($record->status === 'pending') bg-yellow-900/40 text-yellow-400 border border-yellow-700/50
+                                @else bg-red-900/40 text-red-400 border border-red-700/50 @endif">
+                                {{ ucfirst($record->status) }}
+                            </span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
     </main>
 
 </body>

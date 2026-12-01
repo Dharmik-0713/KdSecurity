@@ -45,6 +45,24 @@
             </p>
         </div>
 
+        <!-- Evidence Files -->
+        @if($report->evidence->isNotEmpty())
+            <div class="mb-6 bg-black/40 p-4 rounded-lg border border-gray-800">
+                <h2 class="text-xl font-bold mb-3">Evidence Files ({{ $report->evidence->count() }})</h2>
+                <div class="space-y-2">
+                    @foreach($report->evidence as $evidence)
+                        <div class="flex items-center justify-between p-2 bg-black/30 rounded border border-gray-800/50">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-cyber-blue text-xs">📎</span>
+                                <span class="text-gray-300 text-sm">{{ $evidence->description ?? 'Evidence file' }}</span>
+                            </div>
+                            <a href="{{ \Illuminate\Support\Facades\Storage::url($evidence->file_path) }}" target="_blank" class="bg-cyber-blue/10 border border-cyber-blue/40 text-cyber-blue px-3 py-1 rounded text-xs font-bold hover:bg-cyber-blue hover:text-black transition">Open</a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         <div class="flex justify-between mt-8">
             <a href="{{ route('admin.client-detail', $report->client_id) }}" class="bg-gray-800 text-gray-300 px-4 py-2 rounded-lg text-sm hover:bg-gray-700 transition">← Back to Client</a>
             <button onclick="window.print()" class="bg-cyber-blue text-black px-6 py-2 rounded-lg font-bold hover:bg-white transition">Print Report</button>

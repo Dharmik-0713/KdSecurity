@@ -30,4 +30,9 @@ class AuditReport extends Model
     {
         return $this->belongsTo(AuditTarget::class);
     }
+
+    public function evidence()
+    {
+        return $this->hasMany(AuditReportEvidence::class, 'report_id');
+    }
 }
