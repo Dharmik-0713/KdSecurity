@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['name', 'domain', 'package', 'status', 'overall_progress', 'total_contract_value', 'payment_received', 'notes'])]
+#[Fillable(['name', 'domain', 'email', 'password', 'package', 'status', 'overall_progress', 'total_contract_value', 'payment_received', 'notes'])]
 class Client extends Model
 {
     /** @use HasFactory<Client> */
@@ -17,6 +17,7 @@ class Client extends Model
         return [
             'total_contract_value' => 'decimal:2',
             'payment_received' => 'decimal:2',
+            'password' => 'hashed',
         ];
     }
 

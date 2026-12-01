@@ -3,14 +3,35 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Client;
+use App\Models\ContactRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
     public function index()
     {
-        $clients = Client::with('auditTargets')->get();
+        $today = now()->toDateString();
+
+        $visibleClientNames = ContactRequest::where('status', 'reviewed')
+            ->pluck('full_name')
+            ->toArray();
+
+        // Scheduled clients appear only on their scheduled date
+        ContactRequest::where('status', 'scheduled')
+            ->whereNotNull('scheduled_date')
+            ->whereDate('scheduled_date', '<=', $today)
+            ->pluck('full_name')
+            ->each(fn ($name) => $visibleClientNames[] = $name);
+
+        $visibleClientNames = array_unique($visibleClientNames);
+
+        $clients = Client::with('auditTargets')
+            ->whereIn('name', $visibleClientNames)
+            ->get();
         $totalClients = $clients->count();
         $inProgressAudits = $clients->where('status', 'active')->count();
         $completedProjects = $clients->where('status', 'completed')->count();
@@ -26,6 +47,45 @@ class AdminController extends Controller
         // Default to TechCorp Inc. if no ID provided
         $client = $id ? Client::with('auditTargets')->findOrFail($id) : Client::with('auditTargets')->first();
         return view('admin.client-detail', compact('client'));
+    }
+
+    /**
+     * Generate or reset password for a client
+     * @param Request $request
+     * @param int $clientId
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function generateClientCredentials(Request $request, $clientId)
+    {
+        $client = Client::findOrFail($clientId);
+
+        $request->validate([
+            'new_email' => [
+                'required',
+                'email',
+                Rule::unique('clients', 'email')->ignore($client->id),
+            ],
+            'password' => 'nullable|string|min:8',
+        ], [
+            'new_email.unique' => 'This email is already used by another client.',
+        ]);
+
+        // Update email
+        $client->email = $request->new_email;
+
+        // Use provided password, otherwise auto-generate a strong one
+        $plainPassword = $request->filled('password')
+            ? $request->password
+            : Str::password(12);
+
+        $client->password = Hash::make($plainPassword);
+        $client->save();
+
+        return redirect()
+            ->route('admin.client-detail', $client->id)
+            ->with('success', 'Client credentials saved successfully!')
+            ->with('generated_password', $plainPassword)
+            ->with('generated_email', $client->email);
     }
 
     public function contactRequests()
@@ -56,17 +116,20 @@ class AdminController extends Controller
 
         // Sync client visibility on the Admin Control Panel (client page)
         // - reviewed  → client appears on the client page
-        // - pending  → client hidden from the client page
-        // - scheduled → client hidden from the client page
+        // - scheduled → client appears on/after its scheduled_date
+        // - pending   → client hidden from the client page
         $existingClient = \App\Models\Client::where('name', $contact->full_name)->first();
 
-        if ($contact->status === 'reviewed') {
+        if ($contact->status === 'reviewed' || $contact->status === 'scheduled') {
             $packagePrices = ['basic' => 15000, 'pro' => 35000, 'enterprise' => 75000];
             $package = $contact->package ?? 'basic';
             $clientData = [
+                'name' => $contact->full_name,
+                'email' => $contact->email,
                 'domain' => $contact->website_url ?? 'N/A',
                 'status' => 'active',
                 'package' => ucfirst($package),
+                'password' => \Illuminate\Support\Facades\Hash::make('password123'), // Default password
                 'total_contract_value' => $packagePrices[$package] ?? 0,
                 'payment_received' => 0,
                 'overall_progress' => 0,
@@ -75,10 +138,10 @@ class AdminController extends Controller
             if ($existingClient) {
                 $existingClient->update($clientData);
             } else {
-                \App\Models\Client::create(array_merge(['name' => $contact->full_name], $clientData));
+                \App\Models\Client::create($clientData);
             }
         } else {
-            // pending or scheduled → remove from client page
+            // pending → remove from client page
             if ($existingClient) {
                 $existingClient->delete();
             }

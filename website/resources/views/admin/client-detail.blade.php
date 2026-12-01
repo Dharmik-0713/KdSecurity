@@ -68,6 +68,90 @@
             </div>
         </div>
 
+        <!-- Client Credentials Management -->
+        <div class="bg-cyber-sidebar rounded-xl border border-gray-800 p-6 mb-10">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">Login Credentials</h2>
+                <button onclick="openCredentialsModal()" class="bg-cyber-blue text-black px-4 py-2 rounded-lg text-xs font-bold hover:bg-white transition">+ Generate / Reset Credentials</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-black/40 p-4 rounded-lg border border-gray-800">
+                    <p class="text-gray-400 text-xs uppercase tracking-wider mb-1">Email</p>
+                    <p class="text-cyber-blue font-bold">{{ $client->email ?? 'Not set' }}</p>
+                </div>
+                <div class="bg-black/40 p-4 rounded-lg border border-gray-800">
+                    <p class="text-gray-400 text-xs uppercase tracking-wider mb-1">Status</p>
+                    <p class="text-green-400 font-bold">{{ $client->email ? 'Credentials Available' : 'No Credentials' }}</p>
+                </div>
+            </div>
+
+            @if(session('generated_password'))
+                <div class="bg-yellow-900/30 border border-yellow-700/50 rounded-lg p-4 mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-yellow-400 font-bold text-sm">⚠ New Credentials Generated</span>
+                        <button onclick="copyToClipboard('{{ session('generated_email') }}', '{{ session('generated_password') }}')" class="text-xs text-yellow-400 hover:text-yellow-300 underline">Copy Both</button>
+                    </div>
+                    <div class="space-y-2 text-sm font-mono bg-black/30 p-3 rounded">
+                        <div><span class="text-gray-400">Email: </span><span class="text-white">{{ session('generated_email') }}</span></div>
+                        <div><span class="text-gray-400">Password: </span><span class="text-white">{{ session('generated_password') }}</span></div>
+                    </div>
+                    <p class="text-[11px] text-yellow-500/80 mt-2">⚠ This password will only be shown once. Save it securely now.</p>
+                </div>
+            @endif
+        </div>
+
+        <!-- Credentials Modal -->
+        <div id="credentialsModal" class="fixed inset-0 z-[60] flex items-center justify-center hidden">
+            <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" onclick="closeCredentialsModal()"></div>
+
+            <div class="bg-cyber-sidebar border border-cyber-blue/30 rounded-xl p-8 w-full max-w-md relative z-[61]">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-white">Generate Client Credentials</h2>
+                    <button onclick="closeCredentialsModal()" class="text-gray-400 hover:text-white">✕</button>
+                </div>
+
+                <form action="{{ route('admin.client-detail.generate-credentials', $client->id) }}" method="POST" class="space-y-4">
+                    @csrf
+
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1 uppercase tracking-wider">Client Name</label>
+                        <input type="text" value="{{ $client->name }}" disabled class="w-full bg-black border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-400">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1 uppercase tracking-wider">Email Address</label>
+                        <input type="email" name="new_email" value="{{ old('new_email', $client->email) }}" required class="w-full bg-black border border-gray-700 rounded-lg px-3 py-2 text-sm focus:border-cyber-blue outline-none placeholder-gray-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1 uppercase tracking-wider">Password (leave blank to auto-generate)</label>
+                        <input type="password" name="password" placeholder="Auto-generated password..." class="w-full bg-black border border-gray-700 rounded-lg px-3 py-2 text-sm focus:border-cyber-blue outline-none placeholder-gray-600">
+                        <p class="text-[10px] text-gray-500 mt-1">If left blank, a secure 12-character password will be automatically generated.</p>
+                    </div>
+
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="closeCredentialsModal()" class="px-4 py-2 text-gray-400 hover:text-white rounded bg-gray-800 text-sm font-medium">Cancel</button>
+                        <button type="submit" class="px-6 py-2 bg-cyber-blue text-black font-bold text-sm rounded hover:bg-white transition">Save Credentials</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            function openCredentialsModal() {
+                document.getElementById('credentialsModal').classList.remove('hidden');
+            }
+            function closeCredentialsModal() {
+                document.getElementById('credentialsModal').classList.add('hidden');
+            }
+            function copyToClipboard(email, password) {
+                navigator.clipboard.writeText(`Email: ${email}\nPassword: ${password}`).then(() => {
+                    alert('Credentials copied to clipboard!');
+                });
+            }
+        </script>
+
         <!-- Multi-Target Assessment Status -->
         <div class="bg-cyber-sidebar rounded-xl border border-gray-800 p-6 mb-10">
             <div class="flex justify-between items-center mb-6">

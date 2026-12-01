@@ -4,40 +4,66 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use App\Models\Client;
 
 class LoginController extends Controller
 {
-    public function show()
+    public function showLoginForm()
     {
-        return view('login');
+        return view('auth.login');
     }
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
+        $request->validate([
             'email' => 'required|email',
             'password' => 'required',
         ]);
 
-        $user = \App\Models\User::where('email', $credentials['email'])->first();
+        $client = Client::where('email', $request->email)->first();
 
-        if ($user && \Hash::check($credentials['password'], $user->password)) {
-            Session::put('user', [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-            ]);
-
-            return redirect('/admin')->with('success', 'Welcome back!');
+        if ($client && Hash::check($request->password, $client->password)) {
+            session(['client_id' => $client->id]);
+            return redirect()->intended('/client/dashboard');
         }
 
-        return back()->with('error', 'Invalid email or password.');
+        return back()->withErrors(['email' => 'Invalid credentials.']);
     }
 
     public function logout()
     {
-        Session::forget('user');
-        return redirect('/login')->with('success', 'Logged out successfully.');
+        session()->forget('client_id');
+        session()->forget('user');
+        return redirect('/login');
+    }
+
+    /**
+     * Show admin login form
+     */
+    public function showAdminLoginForm()
+    {
+        return view('auth.admin-login');
+    }
+
+    /**
+     * Handle admin login
+     */
+    public function adminLogin(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        $user = \App\Models\User::where('email', $request->email)->first();
+
+        if ($user && Hash::check($request->password, $user->password)) {
+            session(['user' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email]]);
+            return redirect('/admin');
+        }
+
+        return back()->withErrors(['email' => 'Invalid admin credentials.']);
     }
 }
