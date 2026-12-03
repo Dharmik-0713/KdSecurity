@@ -1,14 +1,15 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\AuditReportController;
+use App\Http\Controllers\Admin\FinanceController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Client\ClientDashboardController;
 use App\Http\Controllers\Client\ClientProfileController;
-use App\Http\Controllers\Admin\AuditReportController;
-
-use App\Http\Controllers\Admin\FinanceController;
+use App\Http\Controllers\Frontend\ContactController;
+use App\Models\Client;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
@@ -26,18 +27,24 @@ Route::get('/services', function () {
 });
 
 Route::get('/portfolio', function () {
-    $projects = \App\Models\Client::latest()->get();
+    $projects = Client::latest()->get();
     $total = $projects->count();
     $completed = $projects->where('status', 'completed')->count();
     $inProgress = $projects->where('status', 'active')->count();
     $pending = $projects->where('status', '!=', 'completed')->where('status', '!=', 'active')->count();
+
     return view('portfolio', compact('projects', 'total', 'completed', 'inProgress', 'pending'));
 })->name('portfolio');
-
 
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::get('/logout', [LoginController::class, 'logout']);
+
+// Forgot password routes
+Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update');
 
 Route::get('/admin/login', [LoginController::class, 'showAdminLoginForm'])->name('admin.login');
 Route::post('/admin/login', [LoginController::class, 'adminLogin'])->name('admin.login.post');
@@ -67,8 +74,10 @@ Route::get('/report-preview', function () {
 Route::get('/admin/clients/{clientId}/targets/{targetId}/reports/create', [AuditReportController::class, 'create'])->name('admin.reports.create')->middleware('auth');
 Route::post('/admin/clients/{clientId}/targets/{targetId}/reports', [AuditReportController::class, 'store'])->name('admin.reports.store')->middleware('auth');
 Route::get('/admin/reports/{id}', [AuditReportController::class, 'show'])->name('admin.reports.show')->middleware('auth');
+Route::get('/admin/reports/{id}/pdf', [AuditReportController::class, 'downloadPdf'])->name('admin.reports.pdf')->middleware('auth');
 Route::post('/admin/reports/{id}/evidence', [AuditReportController::class, 'uploadEvidence'])->name('admin.reports.upload-evidence')->middleware('auth');
 Route::get('/client/reports/{id}', [AuditReportController::class, 'clientShow'])->name('client.reports.show');
+Route::get('/client/reports/{id}/pdf', [AuditReportController::class, 'downloadPdf'])->name('client.reports.pdf');
 
 Route::get('/admin/client-detail/{id}/finance', [FinanceController::class, 'index'])->name('admin.finance.index')->middleware('auth');
 Route::get('/admin/client-detail/{id}/finance/create', [FinanceController::class, 'create'])->name('admin.finance.create')->middleware('auth');
@@ -76,5 +85,3 @@ Route::post('/admin/client-detail/{id}/finance', [FinanceController::class, 'sto
 Route::get('/admin/client-detail/{id}/finance/{recordId}/edit', [FinanceController::class, 'edit'])->name('admin.finance.edit')->middleware('auth');
 Route::put('/admin/client-detail/{id}/finance/{recordId}', [FinanceController::class, 'update'])->name('admin.finance.update')->middleware('auth');
 Route::delete('/admin/client-detail/{id}/finance/{recordId}', [FinanceController::class, 'destroy'])->name('admin.finance.destroy')->middleware('auth');
-
-Route::get('/client/reports/{id}', [AuditReportController::class, 'clientShow'])->name('client.reports.show');

@@ -129,7 +129,7 @@
                                 @else bg-gray-800 text-gray-400 @endif">
                                 {{ ucfirst($report->status) }}
                             </span>
-                            <a href="{{ route('client.reports.show', $report->id) }}" target="_blank" class="bg-cyber-blue/10 border border-cyber-blue/40 text-cyber-blue px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-cyber-blue hover:text-black transition">View Report</a>
+                            <a href="{{ route('client.reports.pdf', $report->id) }}" class="bg-cyber-blue/10 border border-cyber-blue/40 text-cyber-blue px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-cyber-blue hover:text-black transition">Download PDF</a>
                         </div>
                     </div>
                 @empty

@@ -2,15 +2,16 @@
 
 require __DIR__.'/vendor/autoload.php';
 $app = require_once __DIR__.'/bootstrap/app.php';
-$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+$kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
 
 use App\Models\Client;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Hash;
 
 $client = Client::first();
 
-if (!$client) {
+if (! $client) {
     echo "No client found in database.\n";
     exit;
 }
@@ -24,5 +25,5 @@ $client->password = Hash::make('password123');
 $client->save();
 
 echo "Client login credentials updated successfully:\n";
-echo "Email: " . $client->email . "\n";
+echo 'Email: '.$client->email."\n";
 echo "Password: password123\n";

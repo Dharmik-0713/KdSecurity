@@ -93,7 +93,6 @@
                                         <select id="status-{{ $request->id }}" onchange="updateStatus({{ $request->id }})" class="bg-black text-xs p-1.5 rounded border border-gray-700 text-white w-full">
                                             <option value="pending" {{ $request->status === 'pending' ? 'selected' : '' }}>Pending</option>
                                             <option value="reviewed" {{ $request->status === 'reviewed' ? 'selected' : '' }}>Reviewed</option>
-                                            <option value="scheduled" {{ $request->status === 'scheduled' ? 'selected' : '' }}>Scheduled</option>
                                         </select>
 
                                         <div id="date-container-{{ $request->id }}" class="{{ $request->status === 'scheduled' ? '' : 'hidden' }}">
@@ -123,14 +122,10 @@
             const dateContainer = document.getElementById('date-container-' + id);
             const msgSpan = document.getElementById('msg-' + id);
 
-            // Show/hide date picker if scheduled
-            if (status === 'scheduled') {
-                dateContainer.classList.remove('hidden');
-            } else {
-                dateContainer.classList.add('hidden');
-            }
+            // Status is now either pending or reviewed - no date picker needed
+            dateContainer.classList.add('hidden');
 
-            const scheduledDate = dateInput ? dateInput.value : null;
+            const scheduledDate = null;
 
             msgSpan.innerText = 'Updating...';
 

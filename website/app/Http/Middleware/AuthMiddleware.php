@@ -10,7 +10,7 @@ class AuthMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
-        if (!Session::has('user')) {
+        if (! Session::has('user')) {
             return redirect('/admin/login');
         }
 

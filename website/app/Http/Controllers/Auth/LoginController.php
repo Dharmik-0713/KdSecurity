@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use App\Models\Client;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
@@ -26,6 +26,7 @@ class LoginController extends Controller
 
         if ($client && Hash::check($request->password, $client->password)) {
             session(['client_id' => $client->id]);
+
             return redirect()->intended('/client/dashboard');
         }
 
@@ -36,6 +37,7 @@ class LoginController extends Controller
     {
         session()->forget('client_id');
         session()->forget('user');
+
         return redirect('/login');
     }
 
@@ -57,10 +59,11 @@ class LoginController extends Controller
             'password' => 'required',
         ]);
 
-        $user = \App\Models\User::where('email', $request->email)->first();
+        $user = User::where('email', $request->email)->first();
 
         if ($user && Hash::check($request->password, $user->password)) {
             session(['user' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email]]);
+
             return redirect('/admin');
         }
 

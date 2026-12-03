@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditReport;
 use App\Models\AuditReportEvidence;
-use App\Models\Client;
 use App\Models\AuditTarget;
+use App\Models\Client;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class AuditReportController extends Controller
 {
@@ -52,8 +54,29 @@ class AuditReportController extends Controller
             }
         }
 
+        // Send New Report Email Notification to Client if email exists
+        if ($report->client && $report->client->email) {
+            try {
+                $client = $report->client;
+                $emailContent = "Hello {$client->name},\n\n".
+                    "A new security audit report has been generated for your target ({$report->auditTarget->name}):\n\n".
+                    "Report Title: {$report->report_title}\n".
+                    "Critical Issues: {$report->critical_count} | High Issues: {$report->high_count} | Medium Issues: {$report->medium_count} | Low Issues: {$report->low_count}\n\n".
+                    "You can view and download your full report by logging into your client portal:\n".
+                    route('client.dashboard')."\n\n".
+                    "Best regards,\nKdSecurity Team";
+
+                Mail::raw($emailContent, function ($message) use ($client, $report) {
+                    $message->to($client->email)
+                        ->subject('New Security Audit Report Generated: '.$report->report_title);
+                });
+            } catch (\Exception $e) {
+                Log::error('Failed to send report generation email: '.$e->getMessage());
+            }
+        }
+
         return redirect()->route('admin.reports.show', $report->id)
-                         ->with('success', 'Report generated successfully!');
+            ->with('success', 'Report generated successfully!');
     }
 
     public function uploadEvidence(Request $request, $reportId)
@@ -79,6 +102,7 @@ class AuditReportController extends Controller
     public function show($id)
     {
         $report = AuditReport::with(['client', 'auditTarget', 'evidence'])->findOrFail($id);
+
         return view('admin.reports.show', compact('report'));
     }
 
@@ -91,5 +115,19 @@ class AuditReportController extends Controller
         }
 
         return view('admin.reports.show', compact('report'));
+    }
+
+    public function downloadPdf($id)
+    {
+        $report = AuditReport::with(['client', 'auditTarget', 'evidence'])->findOrFail($id);
+
+        // Check client authorization - only the report's client can download PDF
+        if (session('client_id') && session('client_id') !== $report->client_id) {
+            abort(403, 'Unauthorized access to report.');
+        }
+
+        $pdf = Pdf::loadView('reports.pdf', compact('report'));
+
+        return $pdf->download('KdSecurity_Report_'.$report->id.'.pdf');
     }
 }

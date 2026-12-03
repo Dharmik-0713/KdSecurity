@@ -61,7 +61,7 @@ class ClientSeeder extends Seeder
                 'overall_progress' => $clientData['overall_progress'],
                 'total_contract_value' => $clientData['total_contract_value'],
                 'payment_received' => $clientData['payment_received'],
-                'email' => 'client' . rand(100, 999) . '@kdsecurity.com',
+                'email' => 'client'.rand(100, 999).'@kdsecurity.com',
                 'password' => Hash::Make('password'),
             ]);
         }

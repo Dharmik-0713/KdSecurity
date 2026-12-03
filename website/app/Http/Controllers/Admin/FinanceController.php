@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Client;
 use App\Models\FinanceRecord;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Redirect;
 
 class FinanceController extends Controller
 {
@@ -57,7 +56,7 @@ class FinanceController extends Controller
         $record = FinanceRecord::where('client_id', $clientId)->findOrFail($recordId);
 
         $validated = $request->validate([
-            'invoice_number' => 'required|string|max:255|unique:finance_records,invoice_number,' . $record->id,
+            'invoice_number' => 'required|string|max:255|unique:finance_records,invoice_number,'.$record->id,
             'amount' => 'required|numeric|min:0',
             'status' => 'required|in:pending,paid,overdue',
             'due_date' => 'required|date',

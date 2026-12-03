@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\Client;
 use App\Models\AuditTarget;
+use App\Models\Client;
+use App\Models\ContactRequest;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class KdSecuritySeeder extends Seeder
 {
@@ -15,7 +17,7 @@ class KdSecuritySeeder extends Seeder
             'name' => 'Test Client 1',
             'domain' => 'test1.com',
             'email' => 'test1@kdsecurity.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'password' => Hash::make('password123'),
             'package' => 'Standard VAPT',
             'status' => 'active',
             'overall_progress' => 50,
@@ -47,7 +49,7 @@ class KdSecuritySeeder extends Seeder
             'name' => 'Test Client 2',
             'domain' => 'test2.com',
             'email' => 'test2@kdsecurity.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'password' => Hash::make('password123'),
             'package' => 'Enterprise VAPT',
             'status' => 'active',
             'overall_progress' => 75,
@@ -68,7 +70,7 @@ class KdSecuritySeeder extends Seeder
             'name' => 'Test Client 3',
             'domain' => 'test3.com',
             'email' => 'test3@kdsecurity.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
+            'password' => Hash::make('password123'),
             'package' => 'Standard VAPT',
             'status' => 'active',
             'overall_progress' => 40,
@@ -85,7 +87,7 @@ class KdSecuritySeeder extends Seeder
         ]);
 
         // Contact requests
-        \App\Models\ContactRequest::create([
+        ContactRequest::create([
             'full_name' => 'Test User',
             'email' => 'test@example.com',
             'phone' => '+91 98765 43210',
@@ -96,7 +98,7 @@ class KdSecuritySeeder extends Seeder
             'advance_percentage' => '0',
         ]);
 
-        \App\Models\ContactRequest::create([
+        ContactRequest::create([
             'full_name' => 'Another User',
             'email' => 'another@example.com',
             'phone' => '+91 98765 43211',
@@ -107,7 +109,7 @@ class KdSecuritySeeder extends Seeder
             'advance_percentage' => '25',
         ]);
 
-        \App\Models\ContactRequest::create([
+        ContactRequest::create([
             'full_name' => 'Third User',
             'email' => 'third@example.com',
             'phone' => '+91 98765 43212',

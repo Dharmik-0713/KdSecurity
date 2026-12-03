@@ -64,8 +64,19 @@
         @endif
 
         <div class="flex justify-between mt-8">
-            <a href="{{ route('admin.client-detail', $report->client_id) }}" class="bg-gray-800 text-gray-300 px-4 py-2 rounded-lg text-sm hover:bg-gray-700 transition">← Back to Client</a>
-            <button onclick="window.print()" class="bg-cyber-blue text-black px-6 py-2 rounded-lg font-bold hover:bg-white transition">Print Report</button>
+            @if(session('client_id'))
+                <a href="{{ route('client.dashboard') }}" class="bg-gray-800 text-gray-300 px-4 py-2 rounded-lg text-sm hover:bg-gray-700 transition">← Back to Dashboard</a>
+            @else
+                <a href="{{ route('admin.client-detail', $report->client_id) }}" class="bg-gray-800 text-gray-300 px-4 py-2 rounded-lg text-sm hover:bg-gray-700 transition">← Back to Client</a>
+            @endif
+            <div class="flex items-center space-x-3">
+                @if(session('client_id'))
+                    <a href="{{ route('client.reports.pdf', $report->id) }}" class="bg-gray-800 text-white px-6 py-2 rounded-lg font-bold hover:bg-gray-700 transition">Download PDF</a>
+                @else
+                    <a href="{{ route('admin.reports.pdf', $report->id) }}" class="bg-gray-800 text-white px-6 py-2 rounded-lg font-bold hover:bg-gray-700 transition">Download PDF</a>
+                @endif
+                <button onclick="window.print()" class="bg-cyber-blue text-black px-6 py-2 rounded-lg font-bold hover:bg-white transition">Print Report</button>
+            </div>
         </div>
     </div>
 </body>
